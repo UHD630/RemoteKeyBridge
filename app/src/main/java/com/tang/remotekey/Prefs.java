@@ -11,9 +11,9 @@ public class Prefs {
         sp = c.getSharedPreferences("rkb_prefs", Context.MODE_PRIVATE);
     }
 
-    /** 设备名过滤器，空字符串表示接收所有输入设备 */
+    /** 设备名过滤器，逗号分隔多个关键词，空字符串表示接收所有输入设备 */
     public static String deviceFilter() {
-        return sp.getString("device_filter", "G9N9N");
+        return sp.getString("device_filter", "Remote,G9N9N");
     }
 
     public static void setDeviceFilter(String v) {
