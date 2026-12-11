@@ -9,101 +9,161 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingLeft="18dp"
-        android:paddingTop="28dp"
-        android:paddingRight="18dp"
-        android:paddingBottom="40dp">
+        android:paddingLeft="20dp"
+        android:paddingTop="26dp"
+        android:paddingRight="20dp"
+        android:paddingBottom="36dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="遥控按键映射"
             android:textColor="@color/text"
-            android:textSize="27sp"
+            android:textSize="25sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:lineSpacingExtra="3dp"
-            android:text="把 Google TV 遥控器上每一颗键，变成平板上的任意动作。"
+            android:text="Google TV 遥控器 · 每一颗键都能重绑"
             android:textColor="@color/sub"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 
-        <LinearLayout style="@style/Card">
-
-            <TextView style="@style/CardTitle" android:text="权限" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/tvA11y"
-                style="@style/CardValue"
-                android:text="无障碍服务：检查中" />
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill"
+                android:gravity="center"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:text="无障碍 ✗"
+                android:textColor="@color/warn"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvOverlay"
-                style="@style/CardValue"
-                android:text="悬浮窗权限：检查中" />
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill"
+                android:gravity="center"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:text="悬浮窗 ✗"
+                android:textColor="@color/warn"
+                android:textSize="13sp" />
 
             <TextView
-                android:id="@+id/btnA11y"
-                style="@style/Btn"
-                android:text="开启无障碍（按键捕获 / 拦截原键）" />
-
-            <TextView
-                android:id="@+id/btnOverlay"
-                style="@style/Btn"
-                android:text="允许悬浮窗（后台打开应用必需）" />
+                android:id="@+id/tvChannel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill"
+                android:gravity="center"
+                android:paddingTop="9dp"
+                android:paddingBottom="9dp"
+                android:text="通道 ✗"
+                android:textColor="@color/sub"
+                android:textSize="13sp" />
         </LinearLayout>
 
         <LinearLayout style="@style/Card">
 
-            <TextView style="@style/CardTitle" android:text="按键通道" />
-
-            <TextView
-                android:id="@+id/tvChannel"
-                style="@style/CardValue"
-                android:text="原始通道：未启动" />
+            <TextView style="@style/CardTitle" android:text="遥控器" />
 
             <TextView
                 android:id="@+id/tvDevices"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:lineSpacingExtra="2dp"
-                android:text=""
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="3dp"
+                android:text="还没有连上。先允许悬浮窗 + 开启无障碍，再点下面的启动。"
                 android:textColor="@color/sub"
                 android:textSize="13sp" />
 
-            <TextView
-                android:id="@+id/btnStart"
-                style="@style/BtnPrimary"
-                android:text="启动原始通道" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/btnCommand"
-                style="@style/Btn"
-                android:text="查看 / 复制 ADB 授权命令" />
+                <TextView
+                    android:id="@+id/btnStart"
+                    style="@style/BtnPrimary"
+                    android:layout_width="0dp"
+                    android:layout_weight="1.15"
+                    android:text="启动监听" />
+
+                <TextView
+                    android:id="@+id/btnCommand"
+                    style="@style/Btn"
+                    android:layout_width="0dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="ADB 命令" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/btnFilter"
                 style="@style/Btn"
-                android:text="设备名过滤：G9N9N" />
+                android:text="设备名过滤：Remote" />
         </LinearLayout>
 
         <LinearLayout style="@style/Card">
 
             <TextView style="@style/CardTitle" android:text="映射" />
 
-            <TextView
-                android:id="@+id/btnLearn"
-                style="@style/Btn"
-                android:text="按键学习（看看每个键到底是什么）" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnLearn"
+                    android:layout_width="0dp"
+                    android:layout_height="72dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_tile"
+                    android:gravity="center"
+                    android:text="按键学习\n看看每个键是什么"
+                    android:textColor="@color/text"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/btnRules"
+                    android:layout_width="0dp"
+                    android:layout_height="72dp"
+                    android:layout_marginLeft="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_tile"
+                    android:gravity="center"
+                    android:text="映射规则\n单击 / 双击 / 长按"
+                    android:textColor="@color/text"
+                    android:textSize="14sp" />
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/btnRules"
+                android:id="@+id/btnA11y"
                 style="@style/Btn"
-                android:text="映射规则" />
+                android:text="开启无障碍（捕获并拦截原键）" />
+
+            <TextView
+                android:id="@+id/btnOverlay"
+                style="@style/Btn"
+                android:text="允许悬浮窗（后台打开应用）" />
         </LinearLayout>
 
         <LinearLayout style="@style/Card">
@@ -115,23 +175,35 @@
                 style="@style/CardValue"
                 android:text="未启用" />
 
-            <TextView
-                android:id="@+id/btnPickBt"
-                style="@style/Btn"
-                android:text="选择遥控器" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/btnAtvv"
-                style="@style/Btn"
-                android:text="启用语音键监听" />
+                <TextView
+                    android:id="@+id/btnPickBt"
+                    style="@style/Btn"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="选择遥控器" />
+
+                <TextView
+                    android:id="@+id/btnAtvv"
+                    style="@style/Btn"
+                    android:layout_width="0dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="启用语音键" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="16dp"
             android:lineSpacingExtra="4dp"
-            android:text="说明：YouTube 和 Netflix 两个键在这台设备上会被系统映射成同一个按键，只有在原始通道里才能看到它们各自不同的 HID 用法码。语音键如果系统完全没有上报，就走 ATVV 蓝牙通道。"
+            android:text="YouTube 和 Netflix 两颗键系统都给成 KEYCODE_UNKNOWN，只有原始通道能靠 HID 用法码把它们分开。语音键如果系统完全不上报，只能走蓝牙 ATVV 那条路。"
             android:textColor="@color/sub"
             android:textSize="12sp" />
     </LinearLayout>
