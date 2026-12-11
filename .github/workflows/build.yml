@@ -24,6 +24,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # 第一次跑没有 keystore 就生成一个，之后每次都复用同一个，
+      # 这样覆盖安装不会因为签名变化被迫卸载，配置就能留住。
+      - name: Restore signing keystore
+        run: |
+          set -e
+          URL="https://github.com/UHD630/RemoteKeyBridge/releases/download/keystore/debug.keystore"
+          curl -sSL -o debug.keystore "$URL" || true
+          if [ ! -s debug.keystore ]; then
+            rm -f debug.keystore
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
+              -alias rkb -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=RemoteKeyBridge, OU=rkb, O=rkb, L=NA, ST=NA, C=CN"
+          fi
+          ls -l debug.keystore
+
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace --no-daemon
 
@@ -38,10 +53,19 @@ jobs:
           name: RemoteKeyBridge-apk
           path: out/RemoteKeyBridge.apk
 
-      - name: Publish release
+      - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Build ${{ github.run_number }}
           files: out/RemoteKeyBridge.apk
+          generate_release_notes: false
+
+      - name: Publish keystore
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: keystore
+          name: 固定签名 keystore
+          body: 构建用的固定签名，删了之后新装的包就覆盖不了旧数据。
+          files: debug.keystore
           generate_release_notes: false

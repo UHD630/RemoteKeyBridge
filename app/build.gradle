@@ -10,13 +10,28 @@ android {
         applicationId "com.tang.remotekey"
         minSdk 26
         targetSdk 34
-        versionCode 5
-        versionName "1.4"
+        versionCode 6
+        versionName "1.5"
+    }
+
+    // 固定签名：每次构建都用仓库里那一份 keystore，
+    // 这样覆盖安装时规则和设置不会丢。
+    signingConfigs {
+        fixed {
+            storeFile file("../debug.keystore")
+            storePassword "android"
+            keyAlias "rkb"
+            keyPassword "android"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig signingConfigs.fixed
+        }
         release {
             minifyEnabled false
+            signingConfig signingConfigs.fixed
         }
     }
 

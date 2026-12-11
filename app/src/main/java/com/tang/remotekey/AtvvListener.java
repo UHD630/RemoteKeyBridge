@@ -167,7 +167,16 @@ public class AtvvListener {
             try {
                 BluetoothGattService svc = g.getService(SVC_ATVV);
                 if (svc == null) {
-                    setState("这个遥控器没有 ATVV 语音服务");
+                    // 把真实看到的服务列出来，方便判断是没这服务还是被系统挡了
+                    StringBuilder sb = new StringBuilder("没有 ATVV 服务，实际有：");
+                    int n = 0;
+                    for (BluetoothGattService s : g.getServices()) {
+                        if (n++ > 5) break;
+                        String u = s.getUuid().toString();
+                        sb.append(u.substring(4, 8)).append(" ");
+                    }
+                    if (n == 0) sb.append("（一个都没发现）");
+                    setState(sb.toString());
                     return;
                 }
                 BluetoothGattCharacteristic chr = svc.getCharacteristic(CHR_CONTROL);
