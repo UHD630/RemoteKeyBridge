@@ -43,7 +43,8 @@ public class AtvvListener {
     public interface Callback {
         void onVoiceKeyDown();
 
-        void onVoiceKeyUp();
+        default void onVoiceKeyUp() {
+        }
 
         void onRawControl(byte[] data);
 
@@ -232,7 +233,6 @@ public class AtvvListener {
     private void handleControl(UUID uuid, byte[] data) {
         if (data == null || data.length == 0) return;
         if (!CHR_CONTROL.equals(uuid)) {
-            // 只处理控制点，音频数据一大把，不要刷日志
             return;
         }
         StringBuilder sb = new StringBuilder();
