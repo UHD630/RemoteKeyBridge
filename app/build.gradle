@@ -15,7 +15,7 @@ android {
     }
 
     // 固定签名：每次构建都用仓库里那一份 keystore，
-    // 这样覆盖安装时规则和设置不会丢。
+    // 这样 adb install -r 或者直接覆盖安装时，规则和设置不会丢。
     signingConfigs {
         fixed {
             storeFile file("../debug.keystore")

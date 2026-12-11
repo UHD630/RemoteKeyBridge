@@ -65,7 +65,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: keystore
-          name: 固定签名 keystore
+          name: 固定签名 keystore（勿删）
           body: 构建用的固定签名，删了之后新装的包就覆盖不了旧数据。
           files: debug.keystore
           generate_release_notes: false
