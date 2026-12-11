@@ -1,7 +1,7 @@
 package com.tang.remotekey;
 
 import android.os.Handler;
-import android.os.Looper;
+import android.os.HandlerThread;
 import android.os.SystemClock;
 
 import java.util.ArrayList;
@@ -25,12 +25,19 @@ public class KeyEngine {
         return instance;
     }
 
-    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Handler handler = startWorker();
     private final Map<String, PressState> states = new HashMap<>();
     private final List<Listener> listeners = new ArrayList<>();
 
-    /** 原始事件通道是否在线；在线时无障碍通道只负责"吃掉按键"，不再触发动作，避免重复触发 */
+    /** 原始事件通道是否在线；在线时无障碍通道只负责“吃掉按键”，不再触发动作，避免重复触发 */
     public volatile boolean rawChannelOnline = false;
+
+    /** 单击 / 长按的延迟判定放在自己的线程上，不跟界面共用主线程 */
+    private static Handler startWorker() {
+        HandlerThread t = new HandlerThread("rkb-engine");
+        t.start();
+        return new Handler(t.getLooper());
+    }
 
     private static class PressState {
         long downAt;
