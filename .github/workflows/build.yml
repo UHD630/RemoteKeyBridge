@@ -31,12 +31,17 @@ jobs:
           set -e
           URL="https://github.com/UHD630/RemoteKeyBridge/releases/download/keystore/debug.keystore"
           curl -sSL -o debug.keystore "$URL" || true
-          if [ ! -s debug.keystore ]; then
+          # 拉回来的可能是一个 HTML 页面（release 不存在时会 200），必须验一下能不能开
+          if keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
+            echo "keystore OK, reuse it"
+          else
+            echo "keystore missing or invalid, generating a new one"
             rm -f debug.keystore
             keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android \
               -alias rkb -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=RemoteKeyBridge, OU=rkb, O=rkb, L=NA, ST=NA, C=CN"
           fi
+          keytool -list -keystore debug.keystore -storepass android
           ls -l debug.keystore
 
       - name: Build debug APK
@@ -49,9 +54,11 @@ jobs:
           ls -lh out
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: RemoteKeyBridge-apk
           path: out/RemoteKeyBridge.apk
+          if-no-files-found: warn
 
       - name: Publish APK
         uses: softprops/action-gh-release@v2
