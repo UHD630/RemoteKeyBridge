@@ -45,13 +45,8 @@ public class HelperInstaller {
     }
 
     public static String scriptSdcardPath(Context c) {
-        File f = scriptFile(c);
-        String p = f.getAbsolutePath();
-        int idx = p.indexOf("/Android/data/");
-        if (idx > 0) {
-            return "/sdcard" + p.substring(idx);
-        }
-        return p;
+        // 直接用系统给的真实路径，不硬写 /sdcard，避免不同机器结构对不上
+        return scriptFile(c).getAbsolutePath();
     }
 
     public static String adbCommand(Context c) {
