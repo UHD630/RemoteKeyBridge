@@ -24,14 +24,11 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      # 第一次跑没有 keystore 就生成一个，之后每次都复用同一个，
-      # 这样覆盖安装不会因为签名变化被迫卸载，配置就能留住。
       - name: Restore signing keystore
         run: |
           set -e
           URL="https://github.com/UHD630/RemoteKeyBridge/releases/download/keystore/debug.keystore"
           curl -sSL -o debug.keystore "$URL" || true
-          # 拉回来的可能是一个 HTML 页面（release 不存在时会 200），必须验一下能不能开
           if keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
             echo "keystore OK, reuse it"
           else
@@ -45,7 +42,9 @@ jobs:
           ls -l debug.keystore
 
       - name: Build debug APK
-        run: gradle assembleDebug --stacktrace --no-daemon
+        run: |
+          set -o pipefail
+          gradle assembleDebug --stacktrace --no-daemon 2>&1 | tee build.log
 
       - name: Collect APK
         run: |
@@ -53,14 +52,19 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk out/RemoteKeyBridge.apk
           ls -lh out
 
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: RemoteKeyBridge-apk
-          path: out/RemoteKeyBridge.apk
-          if-no-files-found: warn
+      - name: Dump build log on failure
+        if: failure()
+        run: |
+          git config user.email ci@local
+          git config user.name ci
+          cp build.log ci-build.log 2>/dev/null || echo "no build.log" > ci-build.log
+          git checkout -B ci-log
+          git add -f ci-build.log
+          git commit -m "ci log" || true
+          git push -f origin ci-log
 
       - name: Publish APK
+        if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
@@ -69,10 +73,11 @@ jobs:
           generate_release_notes: false
 
       - name: Publish keystore
+        if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: keystore
-          name: 固定签名 keystore（勿删）
-          body: 构建用的固定签名，删了之后新装的包就覆盖不了旧数据。
+          name: Fixed signing keystore (do not delete)
+          body: The fixed signing keystore. Deleting it means the next build cannot overwrite the installed app without losing its data.
           files: debug.keystore
           generate_release_notes: false
