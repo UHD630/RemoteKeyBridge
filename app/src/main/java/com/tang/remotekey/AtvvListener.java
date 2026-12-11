@@ -22,20 +22,28 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * 语音键监听（ATVV）。
- * Google TV 遥控器的麦克风键，如果系统层面没有映射成按键，就只能从蓝牙语音协议里看到：
- * 按下时遥控器会在 ATVV 控制点发 MIC_OPEN，松开发 MIC_CLOSE。
+ * 语音键监听（Google Voice over BLE / ATVV v1.0）。
+ *
+ * 真正的服务 UUID 是 AB5E0001-5A21-4F05-BC7D-AF01F617B664，
+ * 不是网上常传的 0xABF0/0xABF3（那个不是这套协议），以前探测不到就是查错了 UUID。
+ *   AB5E0002 transmit  AB5E0003 audio  AB5E0004 control
+ * 遥控器按下语音键时会在 control 上 notify 一条 0x0C（AUDIO_START），
+ * 松手或再按一下发 0x00 / 0x08（AUDIO_STOP），所以不需要录任何音频就能识别按键。
  */
 public class AtvvListener {
 
     private static final String TAG = "AtvvListener";
 
-    public static final UUID SVC_ATVV = UUID.fromString("0000abf0-0000-1000-8000-00805f9b34fb");
-    public static final UUID CHR_CONTROL = UUID.fromString("0000abf3-0000-1000-8000-00805f9b34fb");
+    public static final UUID SVC_ATVV = UUID.fromString("ab5e0001-5a21-4f05-bc7d-af01f617b664");
+    public static final UUID CHR_TX = UUID.fromString("ab5e0002-5a21-4f05-bc7d-af01f617b664");
+    public static final UUID CHR_AUDIO = UUID.fromString("ab5e0003-5a21-4f05-bc7d-af01f617b664");
+    public static final UUID CHR_CONTROL = UUID.fromString("ab5e0004-5a21-4f05-bc7d-af01f617b664");
     public static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
 
     public interface Callback {
         void onVoiceKeyDown();
+
+        void onVoiceKeyUp();
 
         void onRawControl(byte[] data);
 
@@ -158,7 +166,7 @@ public class AtvvListener {
                 } catch (Exception ignored) {
                 }
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                setState("已断开");
+                setState("已断开（status=" + status + "）");
             }
         }
 
@@ -167,34 +175,44 @@ public class AtvvListener {
             try {
                 BluetoothGattService svc = g.getService(SVC_ATVV);
                 if (svc == null) {
-                    // 把真实看到的服务列出来，方便判断是没这服务还是被系统挡了
-                    StringBuilder sb = new StringBuilder("没有 ATVV 服务，实际有：");
+                    StringBuilder sb = new StringBuilder("没有 AB5E0001 服务，实际有：");
                     int n = 0;
                     for (BluetoothGattService s : g.getServices()) {
-                        if (n++ > 5) break;
+                        if (n++ >= 6) break;
                         String u = s.getUuid().toString();
-                        sb.append(u.substring(4, 8)).append(" ");
+                        sb.append(u, 0, 8).append(" ");
                     }
                     if (n == 0) sb.append("（一个都没发现）");
                     setState(sb.toString());
                     return;
                 }
-                BluetoothGattCharacteristic chr = svc.getCharacteristic(CHR_CONTROL);
-                if (chr == null) {
-                    setState("没有找到语音控制特征值");
-                    return;
-                }
-                g.setCharacteristicNotification(chr, true);
-                BluetoothGattDescriptor d = chr.getDescriptor(CCCD);
-                if (d != null) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        g.writeDescriptor(d, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
-                    } else {
-                        d.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
-                        g.writeDescriptor(d);
+
+                int enabled = 0;
+                StringBuilder log = new StringBuilder();
+                for (BluetoothGattCharacteristic ch : svc.getCharacteristics()) {
+                    int props = ch.getProperties();
+                    log.append(shortUuid(ch.getUuid())).append(":")
+                            .append(Integer.toHexString(props)).append(" ");
+                    boolean notifiable = (props & BluetoothGattCharacteristic.PROPERTY_NOTIFY) != 0
+                            || (props & BluetoothGattCharacteristic.PROPERTY_INDICATE) != 0;
+                    if (notifiable) {
+                        g.setCharacteristicNotification(ch, true);
+                        BluetoothGattDescriptor d = ch.getDescriptor(CCCD);
+                        if (d != null) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                g.writeDescriptor(d, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+                            } else {
+                                d.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+                                g.writeDescriptor(d);
+                            }
+                        }
+                        enabled++;
                     }
                 }
-                setState("监听中");
+                Log.d(TAG, "service chars: " + log);
+                setState(enabled > 0
+                        ? "监听中（已订阅 " + enabled + " 个特征值）"
+                        : "ATVV 服务在，但没有可订阅的特征值：" + log);
             } catch (Exception e) {
                 setState("订阅失败：" + e.getClass().getSimpleName());
             }
@@ -202,33 +220,53 @@ public class AtvvListener {
 
         @Override
         public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic chr) {
-            byte[] data = chr.getValue();
-            handleControl(data);
+            handleControl(chr.getUuid(), chr.getValue());
         }
     };
 
-    private void handleControl(byte[] data) {
+    private static String shortUuid(UUID u) {
+        String s = u.toString();
+        return s.substring(4, 8);
+    }
+
+    private void handleControl(UUID uuid, byte[] data) {
         if (data == null || data.length == 0) return;
+        if (!CHR_CONTROL.equals(uuid)) {
+            // 只处理控制点，音频数据一大把，不要刷日志
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (byte b : data) sb.append(String.format("%02X ", b));
+        Log.d(TAG, "control: " + sb);
+
         for (Callback c : callbacks) {
             try {
                 c.onRawControl(data);
             } catch (Exception ignored) {
             }
         }
+
         int op = data[0] & 0xFF;
-        Log.d(TAG, "atvv control op=0x" + Integer.toHexString(op));
-        if (op == 0x01 || op == 0x0A) {
-            if (!voiceDown) {
-                voiceDown = true;
-                for (Callback c : callbacks) {
-                    try {
-                        c.onVoiceKeyDown();
-                    } catch (Exception ignored) {
-                    }
+        boolean down = op == 0x0C || op == 0x01 || op == 0x0A;
+        boolean up = op == 0x00 || op == 0x08 || op == 0x02 || op == 0x0B;
+        if (down && !voiceDown) {
+            voiceDown = true;
+            setState("语音键按下");
+            for (Callback c : callbacks) {
+                try {
+                    c.onVoiceKeyDown();
+                } catch (Exception ignored) {
                 }
             }
-        } else if (op == 0x02 || op == 0x0B) {
+        } else if (up && voiceDown) {
             voiceDown = false;
+            setState("监听中（语音键已松开）");
+            for (Callback c : callbacks) {
+                try {
+                    c.onVoiceKeyUp();
+                } catch (Exception ignored) {
+                }
+            }
         }
     }
 }
