@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="18dp"
+        android:paddingTop="26dp"
+        android:paddingRight="18dp"
+        android:paddingBottom="40dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="规则"
+            android:textColor="@color/text"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView style="@style/CardTitle" android:layout_marginTop="20dp" android:text="按键" />
+
+        <TextView
+            android:id="@+id/tvKey"
+            style="@style/CardValue"
+            android:text="未选择" />
+
+        <TextView
+            android:id="@+id/btnMatchType"
+            style="@style/Btn"
+            android:text="匹配方式：原始用法码" />
+
+        <EditText
+            android:id="@+id/etCode"
+            style="@style/Input"
+            android:hint="用法码或按键码数值"
+            android:inputType="number" />
+
+        <TextView style="@style/CardTitle" android:layout_marginTop="20dp" android:text="触发方式" />
+
+        <TextView
+            android:id="@+id/btnPress"
+            style="@style/Btn"
+            android:text="单击" />
+
+        <TextView style="@style/CardTitle" android:layout_marginTop="20dp" android:text="动作" />
+
+        <TextView
+            android:id="@+id/btnAction"
+            style="@style/Btn"
+            android:text="打开应用" />
+
+        <EditText
+            android:id="@+id/etArg"
+            style="@style/Input"
+            android:hint="应用包名 / 网址 / 要粘贴的文字"
+            android:inputType="text" />
+
+        <TextView
+            android:id="@+id/btnPickApp"
+            style="@style/Btn"
+            android:text="从已安装应用中选择" />
+
+        <TextView
+            android:id="@+id/btnGlobalPick"
+            style="@style/Btn"
+            android:visibility="gone"
+            android:text="选择系统动作" />
+
+        <TextView
+            android:id="@+id/btnVolumePick"
+            style="@style/Btn"
+            android:visibility="gone"
+            android:text="选择音量动作" />
+
+        <CheckBox
+            android:id="@+id/cbSwallow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:checked="true"
+            android:text="拦截原键，不让系统再响应一次"
+            android:textColor="@color/text"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btnSave"
+            style="@style/BtnPrimary"
+            android:layout_marginTop="22dp"
+            android:text="保存" />
+
+        <TextView
+            android:id="@+id/btnDelete"
+            style="@style/Btn"
+            android:textColor="@color/danger"
+            android:text="删除这条规则" />
+    </LinearLayout>
+</ScrollView>
