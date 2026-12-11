@@ -221,8 +221,8 @@ public class MainActivity extends AppCompatActivity
     private void showCommandDialog() {
         final String cmd = HelperInstaller.adbCommand(this);
         String msg = "在电脑上执行一次这条命令（平板开 USB 调试并连上电脑）：\n\n" + cmd
-                + "\n\n它会用 shell 身份把按键原始事件转发给本机，断线会自动重连。"
-                + "\n如果提示 nc 不存在，说明系统精简了 netcat，告诉我我换另一条通道。";
+                + "\n\n它以 shell 身份把遥控器的按键原始事件写进本应用目录，应用这边轮询读取。"
+                + "不依赖 netcat，断线会自动重来，应用重启后也不用再执行一次。";
         new AlertDialog.Builder(this)
                 .setTitle("ADB 授权命令")
                 .setMessage(msg)
@@ -235,7 +235,7 @@ public class MainActivity extends AppCompatActivity
         final EditText et = new EditText(this);
         et.setInputType(InputType.TYPE_CLASS_TEXT);
         et.setText(Prefs.deviceFilter());
-        et.setHint("例如 G9N9N，留空表示接收全部设备");
+        et.setHint("逗号分隔关键词，例如 Remote,G9N9N；留空表示全部设备");
         new AlertDialog.Builder(this)
                 .setTitle("设备名过滤")
                 .setView(et)
