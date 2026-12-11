@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">遥控按键映射</string>
+    <string name="a11y_label">遥控按键映射 · 按键捕获</string>
+    <string name="a11y_desc">用于捕获遥控器按键并执行你设置的映射动作。只在按键时读取一次事件，不读取屏幕内容，不联网上传任何数据。</string>
+</resources>
