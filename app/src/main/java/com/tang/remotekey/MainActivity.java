@@ -144,20 +144,20 @@ public class MainActivity extends AppCompatActivity
 
     private void refreshStatus() {
         boolean a11y = isA11yEnabled();
-        tvA11y.setText(a11y ? "无障碍服务：已开启" : "无障碍服务：未开启");
+        tvA11y.setText(a11y ? "无障碍 ✓" : "无障碍 ✗");
         tvA11y.setTextColor(getResources().getColor(a11y ? R.color.ok : R.color.warn));
 
         boolean overlay = Settings.canDrawOverlays(this);
-        tvOverlay.setText(overlay ? "悬浮窗权限：已允许" : "悬浮窗权限：未允许（后台打开应用会被系统拦）");
+        tvOverlay.setText(overlay ? "悬浮窗 ✓" : "悬浮窗 ✗");
         tvOverlay.setTextColor(getResources().getColor(overlay ? R.color.ok : R.color.warn));
 
         if (RawKeyService.isRunning()) {
             List<String> devs = RawKeyService.connectedDevices();
             if (devs.isEmpty()) {
-                tvChannel.setText("原始通道：已监听，等待助手连接");
+                tvChannel.setText("通道 等授权");
                 tvChannel.setTextColor(getResources().getColor(R.color.warn));
             } else {
-                tvChannel.setText("原始通道：已连接 " + devs.size() + " 个输入设备");
+                tvChannel.setText("通道 ✓" + devs.size());
                 tvChannel.setTextColor(getResources().getColor(R.color.ok));
             }
             StringBuilder sb = new StringBuilder();
@@ -167,7 +167,7 @@ public class MainActivity extends AppCompatActivity
             if (sb.length() == 0) {
                 List<String> inv = RawKeyService.readInventory(this);
                 if (!inv.isEmpty()) {
-                    sb.append("系统里能看到的输入设备：\n");
+                    sb.append("已启动，但还没收到事件。系统里的输入设备：\n");
                     int n = 0;
                     for (String line : inv) {
                         String[] p = line.split("\\|", 2);
@@ -180,9 +180,9 @@ public class MainActivity extends AppCompatActivity
             }
             tvDevices.setText(sb.toString().trim());
         } else {
-            tvChannel.setText("原始通道：未启动");
+            tvChannel.setText("通道 ✗");
             tvChannel.setTextColor(getResources().getColor(R.color.sub));
-            tvDevices.setText("");
+            tvDevices.setText("还没启动。先处理上面的权限，再点启动。");
         }
 
         btnFilter.setText("设备名过滤：" + (Prefs.deviceFilter().isEmpty() ? "全部" : Prefs.deviceFilter()));
@@ -193,7 +193,7 @@ public class MainActivity extends AppCompatActivity
         tvAtvv.setText(atvvOn
                 ? "状态：" + AtvvListener.get().state() + (mac.isEmpty() ? "" : "（" + (name.isEmpty() ? mac : name) + "）")
                 : "未启用" + (mac.isEmpty() ? "" : "（已选 " + (name.isEmpty() ? mac : name) + "）"));
-        btnAtvv.setText(atvvOn ? "关闭语音键监听" : "启用语音键监听");
+        btnAtvv.setText(atvvOn ? "关闭语音键监听" : "启用语音键");
     }
 
     private boolean isA11yEnabled() {
@@ -219,10 +219,11 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void showCommandDialog() {
+        HelperInstaller.refreshScript(this);
         final String cmd = HelperInstaller.adbCommand(this);
         String msg = "在电脑上执行一次这条命令（平板开 USB 调试并连上电脑）：\n\n" + cmd
-                + "\n\n它以 shell 身份把遥控器的按键原始事件写进本应用目录，应用这边轮询读取。"
-                + "不依赖 netcat，断线会自动重来，应用重启后也不用再执行一次。";
+                + "\n\n路径用的是这台设备上的真实路径，整行复制即可，不要自己改。"
+                + "它只负责把遥控器的原始按键事件写进本应用目录，应用这边读文件，所以不依赖 netcat，也不用每次重复执行。";
         new AlertDialog.Builder(this)
                 .setTitle("ADB 授权命令")
                 .setMessage(msg)
@@ -307,7 +308,7 @@ public class MainActivity extends AppCompatActivity
                         Prefs.setAtvvDeviceName(dev.getName());
                     } catch (Exception ignored) {
                     }
-                    toast("已选择，点「启用语音键监听」开始");
+                    toast("已选择，点「启用语音键」开始");
                     refreshStatus();
                 })
                 .show();
